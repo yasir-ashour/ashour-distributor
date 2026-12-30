@@ -1,6 +1,6 @@
 /* sw.js — النسخة النهائية المحصنة للأوفلاين والمزامنة (v211) */
 const CACHE_NAME = 'yasser-dist-v4';
-const V = '?v=4';
+const V = '?v=5';
 const FB = 'https://www.gstatic.com/firebasejs/8.10.1/firebase-';
 
 const ASSETS = [
