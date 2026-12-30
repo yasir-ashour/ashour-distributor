@@ -1,19 +1,23 @@
 {
-  "name": "موزع عاشور — إدارة التوزيع والمبيعات",
-  "short_name": "موزع عاشور",
-  "description": "تطبيق احترافي للموزعين يعمل بدون إنترنت مع مزامنة سحابية وإرسال فواتير واتساب.",
-  "lang": "ar",
-  "dir": "rtl",
+  "name": "موزع ياسر عاشور",
+  "short_name": "موزع ياسر",
+  "description": "نظام إدارة المبيعات والمشتريات والديون والطلبات للموزع",
   "start_url": "./index.html",
   "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e293b",
   "orientation": "portrait",
-  "background_color": "#0B1220",
-  "theme_color": "#0B1220",
   "icons": [
     {
-      "src": "./icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
