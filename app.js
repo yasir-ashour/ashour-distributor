@@ -1816,5 +1816,5 @@
     }
   }
 
-  document.addEventListener('DOMContentLoaded', boot);
+  async function safeBoot() { try { await boot(); } catch (err) { console.error('Boot error:', err); const root = document.getElementById('appRoot'); if (root) { root.innerHTML = '<div style="padding:20px;margin:16px;color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;font-family:sans-serif;"><h3>Failed to start application</h3><p>' + String(err && err.message ? err.message : err) + '</p></div>'; } } } if (document.readyState !== 'loading') { safeBoot(); } else { document.addEventListener('DOMContentLoaded', safeBoot); }
 })();
