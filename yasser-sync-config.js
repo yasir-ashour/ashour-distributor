@@ -1,14 +1,11 @@
 /* yasser-sync-config.js — وحدة الربط السحابي المستقلة لموزع ياسر عاشور
  * معزولة تماماً عن متجر (ashour-pos) الرئيسي لمنع أي تداخل بيانات.
- * يدعم لصق firebaseConfig من داخل شاشة الإعدادات أو وضعه أدناه مباشرة.
  */
 (function (global) {
   'use strict';
 
   const CONFIG_KEY = 'yasser_firebase_config_v1';
 
-  // يمكنك اختيارياً وضع إعدادات مشروع Firebase الجديد الخاص بالموزع هنا:
-  // مثال: const STATIC_CONFIG = { apiKey: "...", authDomain: "...", projectId: "...", appId: "..." };
   const STATIC_CONFIG = {
     apiKey: "AIzaSyDl-CQfOzaK_KeAdyjZoXbC1uTu6pktS88",
     authDomain: "yasser-distributor.firebaseapp.com",
@@ -155,11 +152,9 @@
     }
   }
 
-  // تشغيل التهيئة عند توفر Firebase SDK
   global.YasserSyncConfig = { loadConfig, saveConfig, clearConfig, initFirebaseIfConfigured, injectPanelIntoSettings };
   initFirebaseIfConfigured();
 
-  // حقن لوحة المزامنة داخل الإعدادات عند فتحها
   document.addEventListener('DOMContentLoaded', () => {
     injectPanelIntoSettings();
     const timer = setInterval(() => {
