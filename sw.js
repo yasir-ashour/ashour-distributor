@@ -1,79 +1,63 @@
-/* sw.js — موزع عاشور (Offline-First Service Worker v1.0.0) */
-const APP_VERSION = '1.0.1';
-const CACHE_NAME = `ashour-dist-v${APP_VERSION}`;
+/* sw.js — النسخة النهائية المحصنة للأوفلاين والمزامنة (v211) */
+const CACHE_NAME = 'yasser-dist-v4';
+const V = '?v=4';
+const FB = 'https://www.gstatic.com/firebasejs/8.10.1/firebase-';
 
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './styles.css',
-  './db.js',
-  './wa-engine.js',
-  './firebase-sync.js',
-  './app.js',
-  './manifest.json',
-  './icon.svg'
+const ASSETS = [
+  './index.html', './manifest.json', './logo.png', './icon-192.png', './icon-512.png',
+  './tailwind.js', './sweetalert2.js', './fontawesome.css',
+  './auth-login.js' + V,
+  './firebase-sync.js' + V, './db.js' + V, './app.js' + V, './updates.js' + V, './upgrade.js' + V, './local-sync.js' + V, './printer-settings.js' + V, './dashboard.js' + V, './manual-orders.js' + V, './integrity-checker.js' + V, './yasser-sync-config.js' + V,
+  './vendor/html5-qrcode.min.js',
+  './vendor/html2canvas.min.js',
+  './vendor/qrcode.min.js',
+  FB + 'app.js', FB + 'auth.js', FB + 'firestore.js'
 ];
 
-const BYPASS_HOSTS = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|graph\.facebook\.com|wa\.me|api\.whatsapp\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|gstatic\.com/;
+const SKIP = /firestore\.googleapis|identitytoolkit|securetoken|firebaseinstallations|accounts\.google\.com|\/__\/auth/;
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => Promise.all(
-        CORE_ASSETS.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => {}))
-      ))
-      .then(() => self.skipWaiting())
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then(cache => {
+      return Promise.all(
+        ASSETS.map(url => {
+          return cache.add(new Request(url, { cache: 'reload' })).catch(() => {
+            console.warn('تخطي ملف غير متوفر في الكاش:', url);
+          });
+        })
+      );
+    }).then(() => self.skipWaiting())
   );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+self.addEventListener('activate', e => {
+  e.waitUntil(
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+    .then(() => self.clients.claim())
   );
 });
 
-self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
-  if (!req.url.startsWith('http')) return;
-  if (BYPASS_HOSTS.test(req.url)) return;
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || !req.url.startsWith('http') || SKIP.test(req.url)) return;
 
-  const isNavigation = req.mode === 'navigate';
-
-  event.respondWith((async () => {
-    const cached = await caches.match(req, { ignoreSearch: true });
-    if (cached && !isNavigation) {
-      // تحديث صامت في الخلفية عند توفر الشبكة
-      fetch(req).then((res) => {
-        if (res && res.ok) {
-          caches.open(CACHE_NAME).then((c) => c.put(req, res.clone())).catch(() => {});
-        }
-      }).catch(() => {});
-      return cached;
-    }
+  e.respondWith((async () => {
+    const page = req.mode === 'navigate';
+    const hit = await caches.match(req, { ignoreVary: true });
+    if (hit && !page) return hit;
 
     try {
-      const controller = new AbortController();
-      const timer = isNavigation ? setTimeout(() => controller.abort(), 3500) : null;
-      const res = await fetch(req, isNavigation ? { signal: controller.signal } : undefined);
-      if (timer) clearTimeout(timer);
-      if (res && res.ok) {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+      const fetchPromise = fetch(req);
+      const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000));
+      const res = await (page ? Promise.race([fetchPromise, timeoutPromise]) : fetchPromise);
+
+      if (res.status === 200) {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
       }
       return res;
-    } catch (_) {
-      if (cached) return cached;
-      if (isNavigation) {
-        const shell = await caches.match('./index.html');
-        if (shell) return shell;
-      }
-      return new Response('العمل في وضع عدم الاتصال', {
-        status: 503,
-        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-      });
+    } catch (err) {
+      return hit || (page && await caches.match('./index.html')) || new Response('انقطع الاتصال', { status: 504 });
     }
   })());
 });
