@@ -1,5 +1,5 @@
 /* sw.js — موزع عاشور (Offline-First Service Worker v1.0.0) */
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const CACHE_NAME = `ashour-dist-v${APP_VERSION}`;
 
 const CORE_ASSETS = [
@@ -14,7 +14,7 @@ const CORE_ASSETS = [
   './icon.svg'
 ];
 
-const BYPASS_HOSTS = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|graph\.facebook\.com|wa\.me|api\.whatsapp\.com/;
+const BYPASS_HOSTS = /firestore\.googleapis\.com|identitytoolkit\.googleapis\.com|securetoken\.googleapis\.com|firebaseinstallations\.googleapis\.com|graph\.facebook\.com|wa\.me|api\.whatsapp\.com|fonts\.googleapis\.com|fonts\.gstatic\.com|gstatic\.com/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
